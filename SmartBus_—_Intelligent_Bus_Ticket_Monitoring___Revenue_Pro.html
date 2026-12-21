@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="vitals">
+  <title>SmartBus — Intelligent Bus Ticket Monitoring &amp; Revenue Protection System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Vitals + Dark Navy Blue, White & Teal palette) */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+      --navy: #0b1d3a;
+      --navy-elevated: #132a4f;
+      --navy-border: #23406e;
+      --on-navy: #ffffff;
+      --on-navy-muted: #c6d7ec;
+      --teal-on-navy: #38d9c8;
+      --teal-on-navy-soft: #15394f;
+
+      /* Text */
+      --on-surface: #0b1d3a;
+      --on-surface-variant: #3e5166;
+
+      /* Rules */
+      --outline: #6c8396;
+      --outline-variant: #d5e3e5;
+
+      /* Accents */
+      --primary: #0d7c8a;
+      --primary-hover: #09616d;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+      --error-container: #fdecec;
+
+      /* Semantic */
+      --positive: #2e7d4f;
+      --positive-container: #e6f4ec;
+      --warning: #b86e00;
+      --warning-text: #6e4200;
+      --warning-container: #fef5e7;
+
+      /* Data series */
+      --data-1: #0d7c8a;
+      --data-2: #0b1d3a;
+      --data-3: #2e7d4f;
+      --data-4: #b86e00;
+      --data-context: #b8c7ca;
+
+      /* Focus ring */
+      --focus: #0d7c8a;
+
+      /* Fonts */
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+      --font-ui: 'Figtree', sans-serif;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.25rem, 1.5rem + 3vw, 3.65rem);
+      --headline-size: clamp(1.65rem, 1.25rem + 1.5vw, 2.35rem);
+      --subhead-size: clamp(1.1875rem, 1.08rem + 0.45vw, 1.4rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Style effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 2px 6px color-mix(in srgb, var(--navy) 6%, transparent), 0 10px 24px color-mix(in srgb, var(--navy) 6%, transparent);
+      --navy-glow: 0 18px 42px color-mix(in srgb, var(--navy) 35%, transparent);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      border-top: var(--top-bar);
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-inline: var(--space-lg);
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: -0.018em;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.07;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.12;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    p {
+      margin: 0;
+      max-width: 68ch;
+    }
+    .lede {
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      margin-top: var(--space-sm);
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-primary-container);
+      background: var(--primary-container);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      margin-bottom: var(--space-md);
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-label);
+    }
+
+    /* Navigation Header */
+    .site-header {
+      background: var(--navy);
+      border-bottom: 1px solid var(--navy-border);
+      padding-block: var(--space-md);
+    }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-navy);
+      text-decoration: none;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--rounded);
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      color: var(--on-navy-muted);
+      text-decoration: none;
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      background: var(--navy-elevated);
+      color: var(--on-navy);
+    }
+    .nav-cta {
+      background: var(--primary);
+      color: var(--on-primary);
+      text-decoration: none;
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-cta:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Hero Section */
+    .hero-band {
+      background: var(--navy);
+      color: var(--on-navy);
+      padding-block: var(--space-2xl) var(--space-3xl);
+      border-bottom: 4px solid var(--primary);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+      gap: var(--space-2xl);
+      align-items: center;
+    }
+    .hero-band h1 {
+      color: var(--on-navy);
+    }
+    .hero-accent {
+      color: var(--teal-on-navy);
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--teal-on-navy);
+      background: var(--teal-on-navy-soft);
+      border: 1px solid var(--navy-border);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      margin-bottom: var(--space-lg);
+    }
+    .hero-tagline {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--teal-on-navy);
+      margin-top: var(--space-md);
+    }
+    .hero-lede {
+      color: var(--on-navy-muted);
+      margin-top: var(--space-md);
+      font-size: 1.08rem;
+      max-width: 58ch;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0.7rem 1.35rem;
+      border-radius: var(--rounded);
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: 0.96rem;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline-light {
+      background: transparent;
+      color: var(--on-navy);
+      border-color: var(--navy-border);
+    }
+    .btn-outline-light:hover { background: var(--navy-elevated); }
+    .btn-outline {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-outline:hover { background: var(--surface-container-low); }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+      padding-top: var(--space-lg);
+      border-top: 1px solid var(--navy-border);
+    }
+    .hero-metric-val {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: var(--on-navy);
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-metric-lbl {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-navy-muted);
+      margin-top: var(--space-xs);
+    }
+
+    /* Hero Device Mockup */
+    .console-card {
+      background: var(--navy-elevated);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--navy-glow);
+    }
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--navy-border);
+      margin-bottom: var(--space-md);
+    }
+    .console-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--teal-on-navy);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .console-badge {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      background: var(--teal-on-navy-soft);
+      color: var(--teal-on-navy);
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--navy-border);
+    }
+    .console-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .console-stat {
+      background: var(--navy);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .console-stat-label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-navy-muted);
+    }
+    .console-stat-num {
+      font-family: var(--font-headline);
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--on-navy);
+      font-variant-numeric: tabular-nums;
+      margin-top: var(--space-xs);
+    }
+    .console-stat-num.alert-num { color: var(--teal-on-navy); }
+    .console-alert-strip {
+      background: var(--teal-on-navy-soft);
+      border-left: var(--status-bar-width) solid var(--teal-on-navy);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: 0.92rem;
+      color: var(--on-navy);
+    }
+    .console-alert-strip strong { color: var(--teal-on-navy); }
+    .console-footer-note {
+      margin-top: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-navy-muted);
+    }
+
+    /* Section cadence */
+    .section {
+      padding-block: var(--space-2xl);
+    }
+    .section-tinted {
+      background: var(--surface-container-low);
+      border-top: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .section-navy {
+      background: var(--navy);
+      color: var(--on-navy);
+    }
+    .section-navy h2, .section-navy h3 { color: var(--on-navy); }
+    .section-navy .lede { color: var(--on-navy-muted); }
+
+    .section-header {
+      margin-bottom: var(--space-xl);
+      max-width: 72ch;
+    }
+
+    /* Grids & Cards (Vitals treatment) */
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+    .status-card[data-status="navy"] { border-left-color: var(--navy); }
+    .status-card[data-status="warn"] { border-left-color: var(--warning); }
+
+    .plain-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-badge.alert { background: var(--error-container); color: var(--error); }
+    .icon-badge.ok { background: var(--positive-container); color: var(--secondary); }
+    .icon-badge.warn { background: var(--warning-container); color: var(--warning-text); }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--rounded-full);
+      background: var(--positive-container);
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+    .chip[data-status="info"] { background: var(--primary-container); color: var(--on-primary-container); }
+    .chip[data-status="alert"] { background: var(--error-container); color: var(--error); }
+    .chip[data-status="warn"] { background: var(--warning-container); color: var(--warning-text); }
+
+    /* Callouts */
+    .callout {
+      background: var(--primary-container);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      color: var(--on-primary-container);
+      margin-top: var(--space-lg);
+    }
+    .callout[data-status="warn"] {
+      background: var(--warning-container);
+      border-left-color: var(--warning);
+      color: var(--warning-text);
+    }
+    .callout-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: var(--space-xs);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Problem leakage diagram */
+    .flow-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      color: var(--on-surface);
+    }
+    .flow-arrow { color: var(--primary); font-weight: 700; }
+
+    /* Interactive 10-Step Workflow */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .step-list {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .step-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid transparent;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .step-btn:hover {
+      background: var(--surface-container-low);
+    }
+    .step-btn.is-active {
+      background: var(--surface-container);
+      border-left-color: var(--primary);
+      font-weight: 700;
+    }
+    .step-num {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 600;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-btn.is-active .step-num {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .sim-panel {
+      background: var(--navy);
+      color: var(--on-navy);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--navy-glow);
+    }
+    .sim-panel h3 { color: var(--on-navy); }
+    .sim-route-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin-block: var(--space-md);
+      background: var(--navy-elevated);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+    .sim-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .sim-kpi {
+      background: var(--navy-elevated);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .sim-kpi-label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-navy-muted);
+    }
+    .sim-kpi-val {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--teal-on-navy);
+      font-variant-numeric: tabular-nums;
+      margin-top: var(--space-xs);
+    }
+    .sim-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+      text-align: left;
+    }
+    th {
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    td {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-label);
+      white-space: nowrap;
+    }
+    .highlight-row {
+      background: var(--surface-container-low);
+      font-weight: 700;
+    }
+
+    /* Segmented Controls & Tabs */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: var(--space-lg);
+    }
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+    }
+    .seg-btn {
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border: 0;
+      border-radius: calc(var(--rounded) - 2px);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover { color: var(--on-surface); }
+    .seg-btn.is-active {
+      background: var(--navy);
+      color: var(--on-navy);
+    }
+
+    /* Budget & Calculator Layout */
+    .split-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .chart-box {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      height: 290px;
+      margin-top: var(--space-md);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--on-surface);
+    }
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.55rem 0.9rem;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+    }
+    .field-select {
+      padding-right: 2.25rem;
+    }
+    .field-textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+    .field-input:focus-visible, .field-select:focus-visible, .field-textarea:focus-visible {
+      border-color: var(--primary);
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 130px;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-val {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.65rem;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .kpi-lbl {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    /* Pros & Cons */
+    .mitigation-item {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .mitigation-item:first-child {
+      border-top: 0;
+      padding-top: 0;
+      margin-top: 0;
+    }
+    .mitigation-tag {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--on-primary-container);
+      background: var(--primary-container);
+      padding: 0.15rem 0.55rem;
+      border-radius: var(--rounded);
+      margin-top: var(--space-xs);
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--navy);
+      color: var(--on-navy-muted);
+      padding-block: var(--space-xl);
+      border-top: 3px solid var(--primary);
+      font-size: 0.92rem;
+    }
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: var(--space-lg);
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .hero-grid, .workflow-grid, .split-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .container { padding-inline: var(--space-md); }
+      .hero-band { padding-block: var(--space-xl); }
+      .hero-metrics { grid-template-columns: 1fr; }
+      .console-stats { grid-template-columns: 1fr; }
+      .slider-pair { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Navigation & Hero -->
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="#home" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <i data-lucide="bus"></i>
+        </span>
+        <span>SMARTBUS</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#problem" class="nav-link">Problem</a>
+        <a href="#solution" class="nav-link">Solution</a>
+        <a href="#how-it-works" class="nav-link">Workflow</a>
+        <a href="#business-model" class="nav-link">Business Model</a>
+        <a href="#budget" class="nav-link">Budget</a>
+        <a href="#calculator" class="nav-link">Calculator</a>
+        <a href="#competitors" class="nav-link">Competitors</a>
+      </nav>
+      <a href="#calculator" class="nav-cta">
+        <span>Financial Model</span>
+        <i data-lucide="arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero-band">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-kicker">
+            <i data-lucide="shield-check" aria-hidden="true"></i>
+            <span>Revenue Protection &amp; Conductor-Assist SaaS</span>
+          </div>
+          <h1>Stop Bus Fare Leakage <span class="hero-accent">Before the Next Stop</span></h1>
+          <p class="hero-tagline">Making Public Transportation Smarter, One Ticket at a Time.</p>
+          <p class="hero-lede">
+            SmartBus pairs live passenger boarding counts, pending-ticket tracking, and GPS stop alerts in one conductor-centred Android workflow—helping Indian bus operators curb uncollected fares and destination overstays without expensive proprietary hardware.
+          </p>
+          <div class="hero-actions">
+            <a href="#how-it-works" class="btn btn-primary">
+              <i data-lucide="play-circle" aria-hidden="true"></i>
+              <span>Step Through Live Workflow</span>
+            </a>
+            <a href="#budget" class="btn btn-outline-light">
+              <i data-lucide="indian-rupee" aria-hidden="true"></i>
+              <span>View 3-Stage Budget Plan</span>
+            </a>
+          </div>
+          <div class="hero-metrics">
+            <div>
+              <div class="hero-metric-val">₹499<span style="font-size:0.9rem;font-weight:500;">/bus/mo</span></div>
+              <div class="hero-metric-lbl">Proposed SaaS Entry Rate</div>
+            </div>
+            <div>
+              <div class="hero-metric-val">₹0 Hardware</div>
+              <div class="hero-metric-lbl">Stage 1 Smartphone MVP</div>
+            </div>
+            <div>
+              <div class="hero-metric-val">2 Leakages</div>
+              <div class="hero-metric-lbl">No-Ticket &amp; Overstay Solved</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Conductor Console Snapshot -->
+        <aside class="console-card" aria-label="Conductor App Console Preview">
+          <div class="console-header">
+            <span class="console-title">Conductor Console • Route 42</span>
+            <span class="console-badge">GPS: Approaching Stop B</span>
+          </div>
+          <div class="console-stats">
+            <div class="console-stat">
+              <div class="console-stat-label">Boarded (Trip)</div>
+              <div class="console-stat-num">17</div>
+            </div>
+            <div class="console-stat">
+              <div class="console-stat-label">Tickets Issued</div>
+              <div class="console-stat-num">14</div>
+            </div>
+            <div class="console-stat">
+              <div class="console-stat-label">Pending Tickets</div>
+              <div class="console-stat-num alert-num">3</div>
+            </div>
+          </div>
+          <div class="console-alert-strip">
+            <strong>Stop B Reminder (Market Gate):</strong> 8 passengers hold tickets ending at Stop B. Verify disembarkation or tap <strong>Extend Fare (+₹10)</strong> if continuing to Stop C.
+          </div>
+          <p class="console-footer-note">
+            Note: Illustrative UI preview. GPS locates the bus, not individual seats—conductor verification confirms rider extensions.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. The Problem -->
+    <section id="problem" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker"><i data-lucide="alert-triangle" aria-hidden="true"></i><span>01 / The Real-World Problem</span></div>
+          <h2>Two Daily Revenue Leakages in Crowded Public Buses</h2>
+          <p class="lede">
+            In high-density urban and regional buses, conductors manage cash, change, crowd movement, and ticket issuance simultaneously. Two predictable gaps quietly drain operator revenue on every shift.
+          </p>
+        </div>
+
+        <div class="card-grid-2">
+          <article class="status-card reveal" data-status="alert">
+            <div class="card-top-row">
+              <div class="icon-badge alert" aria-hidden="true"><i data-lucide="user-x"></i></div>
+              <span class="chip" data-status="alert">Leakage 1: Uncollected Fares</span>
+            </div>
+            <h3>Passengers Travelling Without Tickets</h3>
+            <p>
+              When a bus halts at a busy stop, multiple passengers board together and disperse across seats and standing aisles. Occupied with issuing tickets to earlier riders, the conductor can easily lose track of who boarded last—allowing some riders to complete trips without paying.
+            </p>
+            <div class="flow-strip" aria-label="Uncollected fare sequence">
+              <span>Crowded Boarding</span>
+              <span class="flow-arrow">&rarr;</span>
+              <span>Conductor Overloaded</span>
+              <span class="flow-arrow">&rarr;</span>
+              <span>Missed Count</span>
+              <span class="flow-arrow">&rarr;</span>
+              <span>Direct Revenue Loss</span>
+            </div>
+          </article>
+
+          <article class="status-card reveal" data-status="alert">
+            <div class="card-top-row">
+              <div class="icon-badge alert" aria-hidden="true"><i data-lucide="map-pin-off"></i></div>
+              <span class="chip" data-status="alert">Leakage 2: Destination Overstay</span>
+            </div>
+            <h3>Passengers Travelling Beyond Their Ticket Destination</h3>
+            <p>
+              A passenger buys a lower-fare ticket valid only until Stop B, then stays seated through Stop B until Stop C without paying the stage extension. Without stop-linked alerts tied to active tickets, over-travel goes unnoticed in crowded coaches.
+            </p>
+            <div class="flow-strip" aria-label="Overstay leakage sequence">
+              <span>Ticket to Stop B</span>
+              <span class="flow-arrow">&rarr;</span>
+              <span>Bus Passes Stop B</span>
+              <span class="flow-arrow">&rarr;</span>
+              <span>No Stop Alert</span>
+              <span class="flow-arrow">&rarr;</span>
+              <span>Unpaid Extra Stage</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Our Solution -->
+    <section id="solution" class="section section-tinted">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker"><i data-lucide="cpu" aria-hidden="true"></i><span>02 / Our Proposed Solution</span></div>
+          <h2>Six Connected Tools Inside One Conductor-Assist System</h2>
+          <p class="lede">
+            SmartBus keeps the conductor in full control while eliminating mental guesswork between stops, boarding counts, and ticket destinations.
+          </p>
+        </div>
+
+        <div class="card-grid-3">
+          <article class="status-card reveal">
+            <div class="card-top-row">
+              <div class="icon-badge" aria-hidden="true"><i data-lucide="users"></i></div>
+              <span class="chip" data-status="info">Feature 01</span>
+            </div>
+            <h3>Passenger Boarding Tracker</h3>
+            <p>Conductors tap quick `+1` or `+5` counters at each stop to log how many riders stepped onboard before moving down the aisle.</p>
+          </article>
+
+          <article class="status-card reveal">
+            <div class="card-top-row">
+              <div class="icon-badge" aria-hidden="true"><i data-lucide="ticket"></i></div>
+              <span class="chip" data-status="info">Feature 02</span>
+            </div>
+            <h3>Pending Ticket Tracker</h3>
+            <p>Automatically compares logged boardings against issued tickets so a live pending badge tells the conductor exactly how many riders still need tickets.</p>
+          </article>
+
+          <article class="status-card reveal">
+            <div class="card-top-row">
+              <div class="icon-badge" aria-hidden="true"><i data-lucide="navigation"></i></div>
+              <span class="chip" data-status="info">Feature 03</span>
+            </div>
+            <h3>GPS-Based Stop Detection</h3>
+            <p>Matches real-time vehicle GPS coordinates against pre-mapped stop geofences to recognize the bus’s current and approaching stops.</p>
+          </article>
+
+          <article class="status-card reveal">
+            <div class="card-top-row">
+              <div class="icon-badge" aria-hidden="true"><i data-lucide="bell-ring"></i></div>
+              <span class="chip" data-status="info">Feature 04</span>
+            </div>
+            <h3>Destination Monitoring</h3>
+            <p>Notifies the conductor right before arriving at a stop where active tickets expire (e.g., “8 tickets end at Stop B”), prompting timely checks.</p>
+          </article>
+
+          <article class="status-card reveal" data-status="ok">
+            <div class="card-top-row">
+              <div class="icon-badge ok" aria-hidden="true"><i data-lucide="arrow-up-right"></i></div>
+              <span class="chip">Feature 05</span>
+            </div>
+            <h3>Fare Extension</h3>
+            <p>Lets conductors upgrade an expiring ticket to a further stop in two taps and record the incremental fare collected immediately.</p>
+          </article>
+
+          <article class="status-card reveal" data-status="navy">
+            <div class="card-top-row">
+              <div class="icon-badge" aria-hidden="true"><i data-lucide="bar-chart-3"></i></div>
+              <span class="chip" data-status="info">Feature 06</span>
+            </div>
+            <h3>Revenue Analytics Dashboard</h3>
+            <p>Surfaces stop-by-stop discrepancies between estimated boardings and issued tickets so fleet owners spot leakage patterns across shifts.</p>
+          </article>
+        </div>
+
+        <div class="callout" data-status="warn" role="note">
+          <div class="callout-title">
+            <i data-lucide="info" aria-hidden="true"></i>
+            <span>Technical Boundary: GPS Tracks the Bus, Not Individual Passengers</span>
+          </div>
+          <p>
+            SmartBus does not track personal phones or individual commuters. GPS identifies <em>where the bus is</em> and triggers stop-level ticket expiry counts; confirming whether specific individuals alighted or continued relies on conductor verification (or optional QR/NFC/counting hardware in advanced stages).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. How SmartBus Works (Interactive 10-Step Workflow) -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker"><i data-lucide="workflow" aria-hidden="true"></i><span>03 / How SmartBus Works</span></div>
+          <h2>Interactive 10-Step Trip Workflow &amp; Sample Route Walkthrough</h2>
+          <p class="lede">
+            Select any step below to see how SmartBus operates on a sample 3-stop run: <strong>Stop A (Station Chowk) &rarr; Stop B (Market Gate) &rarr; Stop C (University Campus)</strong>.
+          </p>
+        </div>
+
+        <div class="workflow-grid">
+          <div class="step-list" id="workflow-steps" role="listbox" aria-label="SmartBus 10-step workflow">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="sim-panel" aria-live="polite">
+            <div class="card-top-row">
+              <span class="console-title" id="sim-step-badge">Step 1 of 10</span>
+              <span class="console-badge" id="sim-stop-tag">Stop A: Station Chowk</span>
+            </div>
+            <h3 id="sim-step-title" style="margin-top: var(--space-sm);">Bus reaches Stop A (Station Chowk)</h3>
+            <p id="sim-step-desc" style="color: var(--on-navy-muted); margin-top: var(--space-sm);">
+              GPS detects the vehicle entering the Station Chowk geofence and opens a fresh boarding counter for the trip.
+            </p>
+
+            <!-- Route SVG Visual -->
+            <svg class="sim-route-svg" viewBox="0 0 520 96" aria-hidden="true">
+              <line x1="65" y1="44" x2="455" y2="44" stroke="var(--navy-border)" stroke-width="6" stroke-linecap="round" />
+              <line id="sim-route-progress" x1="65" y1="44" x2="65" y2="44" stroke="var(--teal-on-navy)" stroke-width="6" stroke-linecap="round" />
+              <circle id="node-a" cx="65" cy="44" r="13" fill="var(--teal-on-navy)" />
+              <text x="65" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="var(--navy)" font-family="Figtree, sans-serif">A</text>
+              <text x="65" y="76" text-anchor="middle" font-size="11" fill="var(--on-navy-muted)" font-family="IBM Plex Mono, monospace">Station (₹0)</text>
+
+              <circle id="node-b" cx="260" cy="44" r="13" fill="var(--navy-elevated)" stroke="var(--teal-on-navy)" stroke-width="2" />
+              <text id="node-b-txt" x="260" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-navy)" font-family="Figtree, sans-serif">B</text>
+              <text x="260" y="76" text-anchor="middle" font-size="11" fill="var(--on-navy-muted)" font-family="IBM Plex Mono, monospace">Market (+₹15)</text>
+
+              <circle id="node-c" cx="455" cy="44" r="13" fill="var(--navy-elevated)" stroke="var(--teal-on-navy)" stroke-width="2" />
+              <text id="node-c-txt" x="455" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-navy)" font-family="Figtree, sans-serif">C</text>
+              <text x="455" y="76" text-anchor="middle" font-size="11" fill="var(--on-navy-muted)" font-family="IBM Plex Mono, monospace">Campus (+₹25)</text>
+            </svg>
+
+            <div class="sim-kpi-grid">
+              <div class="sim-kpi">
+                <div class="sim-kpi-label">Total Boarded</div>
+                <div class="sim-kpi-val" id="sim-boarded">0</div>
+              </div>
+              <div class="sim-kpi">
+                <div class="sim-kpi-label">Pending Tickets</div>
+                <div class="sim-kpi-val" id="sim-pending">0</div>
+              </div>
+              <div class="sim-kpi">
+                <div class="sim-kpi-label">Tickets + Extensions</div>
+                <div class="sim-kpi-val" id="sim-ticketed">0</div>
+              </div>
+              <div class="sim-kpi">
+                <div class="sim-kpi-label">Collected Fare</div>
+                <div class="sim-kpi-val" id="sim-revenue">₹0</div>
+              </div>
+            </div>
+
+            <div class="console-alert-strip" id="sim-callout" style="margin-top: var(--space-md);">
+              <strong>Worked Example:</strong> Stepping through all 10 steps demonstrates 17 boarded passengers, 17 tickets + 2 fare extensions, and ₹315 reconciled fare (including ₹20 recovered from overstay extensions).
+            </div>
+
+            <div class="sim-controls">
+              <button type="button" class="btn btn-outline-light" onclick="stepWorkflow(-1)">
+                <i data-lucide="chevron-left" aria-hidden="true"></i>
+                <span>Previous Step</span>
+              </button>
+              <button type="button" class="btn btn-primary" onclick="stepWorkflow(1)">
+                <span>Next Step</span>
+                <i data-lucide="chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Key Features & Architecture -->
+    <section id="features" class="section section-tinted">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker"><i data-lucide="layers" aria-hidden="true"></i><span>04 / Key Features &amp; Architecture</span></div>
+          <h2>Designed for Two Users: The Conductor and the Fleet Owner</h2>
+          <p class="lede">
+            SmartBus splits responsibilities cleanly between a fast, low-tap mobile app on the bus and an exception-driven analytics portal at the depot.
+          </p>
+        </div>
+
+        <div class="card-grid-2">
+          <div class="status-card">
+            <div class="card-top-row">
+              <h3>Onboard: Conductor Android App</h3>
+              <span class="chip" data-status="info">Field Interface</span>
+            </div>
+            <ul>
+              <li><strong>1-Tap Boarding Tally:</strong> Large touch targets designed for standing movement inside moving buses.</li>
+              <li><strong>Live Pending Counter:</strong> Persistent badge showing un-ticketed riders remaining onboard.</li>
+              <li><strong>Geofenced Alighting Prompts:</strong> Audible and visual cues before reaching destination stops.</li>
+              <li><strong>Instant Fare Upgrade:</strong> Converts a Stop B ticket to Stop C in seconds and logs the ₹10 difference.</li>
+            </ul>
+          </div>
+
+          <div class="status-card" data-status="navy">
+            <div class="card-top-row">
+              <h3>Back Office: Operator Analytics Dashboard</h3>
+              <span class="chip" data-status="info">Owner Console</span>
+            </div>
+            <ul>
+              <li><strong>Trip Variance Ratio:</strong> Compares total boarding tallies vs. issued tickets per trip and conductor shift.</li>
+              <li><strong>Extension Recovery Log:</strong> Tracks extra fares captured via destination alerts over time.</li>
+              <li><strong>Stop-Level Demand Map:</strong> Identifies peak boarding and alighting stops across routes.</li>
+              <li><strong>Audit-Ready Trip Reports:</strong> Exportable daily summaries for fleet reconciliation.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Innovation & Differentiation -->
+    <section id="differentiation" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker"><i data-lucide="git-compare" aria-hidden="true"></i><span>05 / Innovation &amp; Differentiation</span></div>
+          <h2>Honest Comparison With Existing Transit Technologies</h2>
+          <p class="lede">
+            Electronic ticketing machines, QR ticketing, GPS bus tracking, and automatic passenger counters are established technologies—SmartBus does not claim to have invented them. Our innovation lies in combining boarding counts, pending-ticket state, and destination reminders into one conductor-first workflow.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Technology / Approach</th>
+                <th>Primary Capability</th>
+                <th>Operational Gap in Crowded Buses</th>
+                <th>How SmartBus Differs</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Electronic Ticketing Machines (ETMs)</strong></td>
+                <td>Prints paper tickets and records cash collected per issue.</td>
+                <td>Only logs tickets <em>actually issued</em>—cannot warn when newly boarded riders are missed or overstay.</td>
+                <td>Tracks boarding count alongside issued tickets to surface live pending gaps.</td>
+              </tr>
+              <tr>
+                <td><strong>Digital QR Tickets</strong></td>
+                <td>Allows smartphone users to self-book and validate rides via QR scan.</td>
+                <td>Requires high commuter smartphone/UPI adoption; cash riders still slip through uncounted.</td>
+                <td>Works seamlessly for cash-dominant routes where conductors handle ticketing.</td>
+              </tr>
+              <tr>
+                <td><strong>GPS-Based Bus Tracking</strong></td>
+                <td>Shows real-time vehicle location and ETA to fleet managers and riders.</td>
+                <td>Tracks bus coordinates without linking stop arrival to active ticket expirations.</td>
+                <td>Ties GPS stop geofences directly to destination reminders and fare extensions.</td>
+              </tr>
+              <tr>
+                <td><strong>Automatic Passenger Counting (APC)</strong></td>
+                <td>Counts door entries/exits using infrared or optical sensors.</td>
+                <td>Expensive hardware upfront; counts total occupancy without helping conductors collect fares.</td>
+                <td>Starts software-only on Android (Stage 1) and supports optional APC integration later (Stage 2).</td>
+              </tr>
+              <tr class="highlight-row">
+                <td><strong>SmartBus Integrated Workflow</strong></td>
+                <td>Combines boarding tracker, pending tickets, GPS alerts, extensions, and variance analytics.</td>
+                <td>Bridges the accountability gap between stop boarding and destination disembarkation.</td>
+                <td><strong>Unified conductor-assist loop</strong> built for low-cost adoption by private operators first.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Target Market -->
+    <section id="target-market" class="section section-tinted">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker"><i data-lucide="target" aria-hidden="true"></i><span>06 / Target Customers &amp; Go-To-Market</span></div>
+          <h2>Starting With Private Operators Before Scaling to State Fleets</h2>
+          <p class="lede">
+            SmartBus targets two distinct customer tiers, sequencing entry so early traction funds enterprise readiness.
+          </p>
+        </div>
+
+        <div class="card-grid-2">
+          <article class="status-card" data-status="ok">
+            <div class="card-top-row">
+              <h3>Primary Customers (Launch Market)</h3>
+              <span class="chip">Recommended Start</span>
+            </div>
+            <ul>
+              <li><strong>Individual Private Bus Owners</strong> operating 1–5 stage-carriage or intercity buses.</li>
+              <li><strong>Small &amp; Mid-Sized Private Operators</strong> managing 10–50 buses on regional routes.</li>
+              <li><strong>Private Transport Companies</strong> seeking rapid ROI without hardware capex.</li>
+            </ul>
+            <p style="margin-top: var(--space-sm); color: var(--on-surface-variant);">
+              <strong>Why start here?</strong> Private owners feel every rupee of daily fare leakage directly, approve pilots in days rather than multi-year government tenders, and can adopt an Android-only app immediately—generating verified case studies for larger institutional sales.
+            </p>
+          </article>
+
+          <article class="status-card" data-status="navy">
+            <div class="card-top-row">
+              <h3>Secondary Customers (Scale Market)</h3>
+              <span class="chip" data-status="info">Stage 2–3 Expansion</span>
+            </div>
+            <ul>
+              <li><strong>Large Bus Fleet Operators</strong> (100–500+ vehicles across multi-city corridors).</li>
+              <li><strong>State Transport Corporations</strong> such as UPSRTC and peer state undertakings.</li>
+              <li><strong>Municipal &amp; Public Transit Agencies</strong> seeking ETM/APC-integrated leakage audits.</li>
+            </ul>
+            <p style="margin-top: var(--space-sm); color: var(--on-surface-variant);">
+              <strong>Expansion Path:</strong> Once Stage 2 adds offline resilience, QR validation, and ETM bridges, SmartBus can meet enterprise SLAs and public-sector procurement requirements.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Business Model & Revenue Generation -->
+    <section id="business-model" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker"><i data-lucide="briefcase" aria-hidden="true"></i><span>07 / Business Model &amp; Revenue Streams</span></div>
+          <h2>Four Revenue Channels Anchored by Recurring SaaS</h2>
+          <p class="lede">
+            SmartBus monetizes through predictable monthly per-bus software subscriptions paired with onboarding, enterprise licensing, and optional recovery-linked pilots.
+          </p>
+        </div>
+
+        <div class="callout" data-status="warn" style="margin-top: 0; margin-bottom: var(--space-xl);">
+          <div class="callout-title">
+            <i data-lucide="tag" aria-hidden="true"></i>
+            <span>Proposed Pricing Disclosure</span>
+          </div>
+          <p>
+            All pricing figures below—including the ₹499/bus/month base subscription—are <strong>proposed hypothetical prices</strong> for business modeling and investor evaluation, not confirmed market rates.
+          </p>
+        </div>
+
+        <div class="card-grid-4">
+          <article class="status-card">
+            <span class="chip" data-status="info">Stream A • Core</span>
+            <h3>Monthly Subscription</h3>
+            <p>Recurring per-bus fee (proposed ₹499/bus/mo) covering Conductor App, GPS stop alerts, and Operator Analytics.</p>
+          </article>
+          <article class="status-card">
+            <span class="chip" data-status="info">Stream B • One-Time</span>
+            <h3>Setup &amp; Installation</h3>
+            <p>Initial route geofencing, fare-table configuration, and hands-on conductor onboarding fee per fleet.</p>
+          </article>
+          <article class="status-card">
+            <span class="chip" data-status="info">Stream C • Annual</span>
+            <h3>Enterprise Licensing</h3>
+            <p>Custom annual software agreements with dedicated hosting, SLA guarantees, and ETM integration for large STUs.</p>
+          </article>
+          <article class="status-card" data-status="ok">
+            <span class="chip">Stream D • Pilot Option</span>
+            <h3>Revenue Recovery Fee</h3>
+            <p>Optional performance share tied strictly to <em>independently verified</em> additional revenue recovered above baseline.</p>
+          </article>
+        </div>
+
+        <h3 style="margin-top: var(--space-2xl); margin-bottom: var(--space-md);">Proposed Subscription Revenue Tiers (at ₹499 / Bus / Month)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fleet Tier</th>
+                <th class="num-col">Active Buses</th>
+                <th class="num-col">Proposed Rate / Bus</th>
+                <th class="num-col">Monthly Recurring Revenue</th>
+                <th class="num-col">Annualized Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Starter Private Operator</td>
+                <td class="num-col">10</td>
+                <td class="num-col">₹499</td>
+                <td class="num-col"><strong>₹4,990</strong></td>
+                <td class="num-col">₹59,880</td>
+              </tr>
+              <tr>
+                <td>Growing Regional Fleet</td>
+                <td class="num-col">50</td>
+                <td class="num-col">₹499</td>
+                <td class="num-col"><strong>₹24,950</strong></td>
+                <td class="num-col">₹2,99,400</td>
+              </tr>
+              <tr>
+                <td>Mid-Size Transport Company</td>
+                <td class="num-col">100</td>
+                <td class="num-col">₹499</td>
+                <td class="num-col"><strong>₹49,900</strong></td>
+                <td class="num-col">₹5,98,800</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>Enterprise / Multi-Route Fleet</td>
+                <td class="num-col">500</td>
+                <td class="num-col">₹499</td>
+                <td class="num-col"><strong>₹2,49,500</strong></td>
+                <td class="num-col">₹29,94,000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Detailed Budget Planner -->
+    <section id="budget" class="section section-tinted">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker"><i data-lucide="wallet" aria-hidden="true"></i><span>08 / Detailed Budget Planning (INR)</span></div>
+          <h2>Three-Stage Startup Budget: Estimates vs. Quotations</h2>
+          <p class="lede">
+            Explore realistic Indian startup cost estimates across MVP Development, Advanced Engineering, and Commercial Launch. Select a stage and budget tier to inspect one-time capital vs. recurring monthly operating costs.
+          </p>
+        </div>
+
+        <div class="callout" data-status="warn" style="margin-top: 0; margin-bottom: var(--space-lg);">
+          <div class="callout-title">
+            <i data-lucide="file-text" aria-hidden="true"></i>
+            <span>Planning Estimates — Not Actual Vendor Quotations</span>
+          </div>
+          <p>
+            Figures represent realistic Indian early-stage startup assumptions (student/bootstrapped lean build at Minimum, freelance/small agency build at Recommended, and full-time engineering + commercial rollout at Premium). Actual vendor quotations will vary by city, scope, and hardware selection.
+          </p>
+        </div>
+
+        <div class="control-bar">
+          <div>
+            <div class="field-label" style="margin-bottom: var(--space-xs);">Development Stage</div>
+            <div class="segmented" role="group" aria-label="Development stage selector">
+              <button type="button" class="seg-btn is-active" data-stage="stage1" onclick="setBudgetStage('stage1')">Stage 1: MVP</button>
+              <button type="button" class="seg-btn" data-stage="stage2" onclick="setBudgetStage('stage2')">Stage 2: Advanced</button>
+              <button type="button" class="seg-btn" data-stage="stage3" onclick="setBudgetStage('stage3')">Stage 3: Launch</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label" style="margin-bottom: var(--space-xs);">Budget Tier</div>
+            <div class="segmented" role="group" aria-label="Budget tier selector">
+              <button type="button" class="seg-btn" data-tier="min" onclick="setBudgetTier('min')">Minimum</button>
+              <button type="button" class="seg-btn is-active" data-tier="rec" onclick="setBudgetTier('rec')">Recommended</button>
+              <button type="button" class="seg-btn" data-tier="prem" onclick="setBudgetTier('prem')">Premium</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid-3" style="margin-bottom: var(--space-lg);">
+          <div class="status-card">
+            <div class="kpi-lbl" id="budget-stage-label">Stage 1 One-Time Build</div>
+            <div class="kpi-val" id="budget-onetime-val">₹3,20,000</div>
+            <div style="font-size: 0.88rem; color: var(--on-surface-variant);" id="budget-tier-note">Recommended tier estimate</div>
+          </div>
+          <div class="status-card" data-status="navy">
+            <div class="kpi-lbl">Stage Recurring Monthly Cost</div>
+            <div class="kpi-val" id="budget-monthly-val">₹8,500 / mo</div>
+            <div style="font-size: 0.88rem; color: var(--on-surface-variant);">Cloud, DB, GPS APIs &amp; ops</div>
+          </div>
+          <div class="status-card" data-status="ok">
+            <div class="kpi-lbl">Cumulative 3-Stage One-Time</div>
+            <div class="kpi-val" id="budget-allstages-val">₹11,90,000</div>
+            <div style="font-size: 0.88rem; color: var(--on-surface-variant);">Combined Stage 1 + 2 + 3 build</div>
+          </div>
+        </div>
+
+        <div class="split-panel">
+          <div>
+            <div class="plain-card" style="margin-bottom: var(--space-md);">
+              <h3 id="budget-scope-title">Stage 1: MVP Development Scope</h3>
+              <p id="budget-scope-desc" style="margin-top: var(--space-xs); color: var(--on-surface-variant);">
+                Basic working prototype: Android conductor app, passenger boarding tracker, ticket management, GPS stop integration, and basic admin dashboard.
+              </p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Expense Item</th>
+                    <th>Cost Type</th>
+                    <th class="num-col">Minimum</th>
+                    <th class="num-col">Recommended</th>
+                    <th class="num-col">Premium</th>
+                  </tr>
+                </thead>
+                <tbody id="budget-table-body">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <div>
+              <h3>3-Stage Capital Comparison (₹)</h3>
+              <p style="font-size: 0.9rem; color: var(--on-surface-variant);">One-time development &amp; launch budget across Minimum, Recommended, and Premium tiers.</p>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="budgetChart" aria-label="Bar chart comparing 3-stage budget tiers in Indian Rupees"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Profit & Break-Even Calculator -->
+    <section id="calculator" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker"><i data-lucide="calculator" aria-hidden="true"></i><span>09 / Profit &amp; Break-Even Financial Model</span></div>
+          <h2>Interactive Unit Economics &amp; Break-Even Calculator</h2>
+          <p class="lede">
+            Test how fleet adoption from 10 to 1,000 buses at the proposed ₹499/bus/month rate scales against operating expenses, customer acquisition costs (CAC), and break-even volume.
+          </p>
+        </div>
+
+        <div class="plain-card" style="margin-bottom: var(--space-lg);">
+          <div class="control-bar" style="margin-bottom: var(--space-md);">
+            <div style="flex: 1; min-width: 260px;">
+              <label for="input-buses" class="field-label">Active Subscribed Buses (10 – 1,000)</label>
+              <div class="slider-pair">
+                <input type="range" id="slider-buses" min="10" max="1000" step="10" value="100" aria-label="Active subscribed buses slider" oninput="syncBusesFromSlider(this.value)">
+                <input type="number" id="input-buses" class="field-input tabular" min="10" max="1000" step="1" value="100" oninput="syncBusesFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div>
+              <div class="field-label" style="margin-bottom: var(--space-xs);">Quick Fleet Presets</div>
+              <div class="segmented" role="group" aria-label="Fleet size presets">
+                <button type="button" class="seg-btn" data-preset="10" onclick="setBusPreset(10)">10</button>
+                <button type="button" class="seg-btn" data-preset="50" onclick="setBusPreset(50)">50</button>
+                <button type="button" class="seg-btn is-active" data-preset="100" onclick="setBusPreset(100)">100</button>
+                <button type="button" class="seg-btn" data-preset="500" onclick="setBusPreset(500)">500</button>
+                <button type="button" class="seg-btn" data-preset="1000" onclick="setBusPreset(1000)">1,000</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="field-label" style="margin-bottom: var(--space-xs);">Operating Scenario</div>
+              <div class="segmented" role="group" aria-label="Financial scenario selector">
+                <button type="button" class="seg-btn" data-scenario="conservative" onclick="setScenario('conservative')">Conservative</button>
+                <button type="button" class="seg-btn is-active" data-scenario="moderate" onclick="setScenario('moderate')">Moderate</button>
+                <button type="button" class="seg-btn" data-scenario="optimistic" onclick="setScenario('optimistic')">Optimistic</button>
+              </div>
+            </div>
+          </div>
+
+          <p id="scenario-assumptions" style="font-family: var(--font-label); font-size: 0.82rem; color: var(--on-surface-variant);">
+            Moderate Scenario Assumptions: Proposed ₹499/bus/mo • Fixed Monthly Overhead ₹55,000 • Variable Support &amp; Cloud ₹85/bus/mo • Est. CAC ₹1,500/bus.
+          </p>
+        </div>
+
+        <div class="kpi-grid-3" style="margin-bottom: var(--space-lg);">
+          <div class="status-card">
+            <div class="kpi-lbl">Monthly Subscription Revenue</div>
+            <div class="kpi-val" id="calc-mrr">₹49,900</div>
+            <div style="font-size: 0.85rem; color: var(--on-surface-variant);" id="calc-mrr-sub">100 buses × ₹499</div>
+          </div>
+          <div class="status-card">
+            <div class="kpi-lbl">Annualized Revenue</div>
+            <div class="kpi-val" id="calc-arr">₹5,98,800</div>
+            <div style="font-size: 0.85rem; color: var(--on-surface-variant);">12-month run rate</div>
+          </div>
+          <div class="status-card" data-status="navy">
+            <div class="kpi-lbl">Est. Monthly Operating Expenses</div>
+            <div class="kpi-val" id="calc-opex">₹63,500</div>
+            <div style="font-size: 0.85rem; color: var(--on-surface-variant);">Fixed + variable cloud/support</div>
+          </div>
+          <div class="status-card" id="surplus-card" data-status="alert">
+            <div class="kpi-lbl">Est. Monthly Operating Surplus</div>
+            <div class="kpi-val" id="calc-surplus">-₹13,600</div>
+            <div style="font-size: 0.85rem; color: var(--on-surface-variant);" id="calc-surplus-note">Below operating break-even</div>
+          </div>
+          <div class="status-card" data-status="warn">
+            <div class="kpi-lbl">Est. Fleet Acquisition Cost (CAC)</div>
+            <div class="kpi-val" id="calc-cac">₹1,50,000</div>
+            <div style="font-size: 0.85rem; color: var(--on-surface-variant);" id="calc-cac-payback">~3.6 mo gross margin payback</div>
+          </div>
+          <div class="status-card" data-status="ok">
+            <div class="kpi-lbl">Break-Even Bus Count</div>
+            <div class="kpi-val" id="calc-breakeven">133 buses</div>
+            <div style="font-size: 0.85rem; color: var(--on-surface-variant);">To cover monthly operating expenses</div>
+          </div>
+        </div>
+
+        <div class="split-panel">
+          <div class="chart-box">
+            <div>
+              <h3>Monthly Revenue vs. Operating Expenses (0 – 1,000 Buses)</h3>
+              <p style="font-size: 0.9rem; color: var(--on-surface-variant);">Operating surplus begins once subscription revenue crosses total monthly expenses.</p>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="revenueChart" aria-label="Line chart of monthly revenue vs operating expenses"></canvas>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Scale</th>
+                  <th class="num-col">Monthly Rev</th>
+                  <th class="num-col">Annual Rev</th>
+                  <th class="num-col">Est. OpEx</th>
+                  <th class="num-col">Operating Surplus</th>
+                </tr>
+              </thead>
+              <tbody id="calc-milestone-body">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="callout" data-status="warn" role="note">
+          <div class="callout-title">
+            <i data-lucide="scale" aria-hidden="true"></i>
+            <span>Important Financial Clarification: Operating Surplus Is Not Net Profit</span>
+          </div>
+          <p>
+            <strong>Operating surplus</strong> (Monthly Revenue minus estimated ongoing operating expenses) excludes GST/corporate taxes, upfront Stage 1–3 R&amp;D amortization, customer acquisition spending, payment gateway charges, hardware subsidies, and customer churn. All projections are <strong>hypothetical scenario models</strong>, not guaranteed financial returns. SmartBus reaches sustainable profitability by keeping Stage 1–2 software-only, controlling CAC through clustered regional operator onboarding, and cross-selling Stage 3 enterprise licenses once monthly recurring buses exceed the break-even threshold.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Pros and Cons -->
+    <section id="pros-cons" class="section section-tinted">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker"><i data-lucide="check-circle-2" aria-hidden="true"></i><span>10 / Advantages, Risks &amp; Mitigations</span></div>
+          <h2>Balanced Assessment: Strengths &amp; Operational Challenges</h2>
+          <p class="lede">
+            Every transit technology faces field realities. Below is a candid look at SmartBus’s core strengths alongside six practical risks and how each can be mitigated.
+          </p>
+        </div>
+
+        <div class="card-grid-2">
+          <div class="status-card" data-status="ok">
+            <div class="card-top-row">
+              <h3>Key Advantages</h3>
+              <span class="chip">6 Strengths</span>
+            </div>
+            <ul>
+              <li><strong>Solves a Real Daily Pain Point:</strong> Directly targets uncollected fares and destination overstays observed in crowded buses.</li>
+              <li><strong>Reduces Missed Ticketing:</strong> Live pending-ticket reminders keep conductors accountable during peak boarding rushes.</li>
+              <li><strong>Actionable Revenue Monitoring:</strong> Flags trip-level mismatches between logged passengers and issued tickets.</li>
+              <li><strong>Predictable SaaS Model:</strong> Monthly per-bus subscriptions build compounding recurring revenue.</li>
+              <li><strong>Low-Capex Launch:</strong> Stage 1–2 run on standard Android phones without expensive proprietary hardware.</li>
+              <li><strong>Multi-Operator Scalability:</strong> Proven pilots with private fleets can expand into larger regional and state fleets.</li>
+            </ul>
+          </div>
+
+          <div class="status-card" data-status="alert">
+            <div class="card-top-row">
+              <h3>Challenges &amp; How We Overcome Them</h3>
+              <span class="chip" data-status="alert">6 Risks + Mitigations</span>
+            </div>
+            <div>
+              <div class="mitigation-item">
+                <strong>1. Manual passenger counting can be inaccurate</strong>
+                <div class="mitigation-tag">Mitigation: 1-tap `+1/+5` UI shortcuts, variance alerts, and optional Stage 2 APC sensors.</div>
+              </div>
+              <div class="mitigation-item">
+                <strong>2. GPS cannot identify individual passengers</strong>
+                <div class="mitigation-tag">Mitigation: Used strictly for stop-level expiry prompts so conductors verify riders, plus optional QR verification later.</div>
+              </div>
+              <div class="mitigation-item">
+                <strong>3. Existing ticketing companies are established competitors</strong>
+                <div class="mitigation-tag">Mitigation: Target underserved small private bus owners first instead of competing directly in complex state tenders.</div>
+              </div>
+              <div class="mitigation-item">
+                <strong>4. Integration with existing ticket machines may be difficult</strong>
+                <div class="mitigation-tag">Mitigation: Operate standalone on Android initially; add Bluetooth/API bridges in Stage 2–3 for legacy ETMs.</div>
+              </div>
+              <div class="mitigation-item">
+                <strong>5. Operators &amp; conductors may resist new technology</strong>
+                <div class="mitigation-tag">Mitigation: Simple regional-language UX and short 14-day pilots demonstrating measurable cash recovery.</div>
+              </div>
+              <div class="mitigation-item">
+                <strong>6. Hardware and maintenance may increase costs</strong>
+                <div class="mitigation-tag">Mitigation: Keep hardware optional—owners supply existing smartphones while sensors remain an enterprise add-on.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Competitor Analysis -->
+    <section id="competitors" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker"><i data-lucide="compass" aria-hidden="true"></i><span>11 / Competitor Landscape</span></div>
+          <h2>Publicly Documented Transit Solutions vs. SmartBus</h2>
+          <p class="lede">
+            India’s public transit ecosystem already has respected technology providers. Rather than claiming total uniqueness, SmartBus identifies a focused operational gap left open for smaller private operators.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Organization</th>
+                <th>Documented Focus &amp; Capabilities</th>
+                <th>Primary Market Segment</th>
+                <th>Gap / Opportunity for SmartBus</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Chalo</strong></td>
+                <td>Live bus tracking app, mobile tickets &amp; passes, Chalo Card, and fleet digitization partnerships with city operators.</td>
+                <td>Urban commuters &amp; city bus fleets / municipal partnerships.</td>
+                <td>Strong commuter-facing mobility ecosystem; less focused on conductor-side pending boarding counts and destination-overstay prompts for small private fleets.</td>
+              </tr>
+              <tr>
+                <td><strong>Chartr</strong></td>
+                <td>Digital QR/mobile ticketing, contactless commuter booking, transit discovery, and open-data analytics (notably in Delhi NCR).</td>
+                <td>State/cluster urban buses &amp; metro multimodal commuters.</td>
+                <td>Optimized for commuter self-ticketing via QR/apps; private cash-heavy regional buses still need conductor-side leakage reconciliation.</td>
+              </tr>
+              <tr>
+                <td><strong>NEC (NEC India)</strong></td>
+                <td>Enterprise Intelligent Transport Systems (ITS), Automated Fare Collection (AFC), AVL, and smart-city BRT deployments.</td>
+                <td>Large municipal transit agencies &amp; smart-city contracts.</td>
+                <td>Enterprise-grade capex and multi-year integration cycles exceed the budget and agility of 5–50 bus private owners.</td>
+              </tr>
+              <tr>
+                <td><strong>C-DAC</strong></td>
+                <td>Indigenous R&amp;D frameworks for ITS, On-Board Units (OBUs), passenger information, and depot/ticketing systems for STUs.</td>
+                <td>Government &amp; State Road Transport Undertakings (STUs).</td>
+                <td>Built for public-sector institutional standards; SmartBus offers a lighter, commercial SaaS tool tailored for rapid private-sector onboarding.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. Future Scope -->
+    <section id="future-scope" class="section section-tinted">
+      <div class="container">
+        <div class="section-header">
+          <div class="kicker"><i data-lucide="rocket" aria-hidden="true"></i><span>12 / Future Scope &amp; Evolution</span></div>
+          <h2>From Conductor-Assist MVP to Intelligent Fleet Platform</h2>
+          <p class="lede">
+            Once core adoption proves unit economics on private routes, SmartBus can layer automated verification and multi-city analytics responsibly.
+          </p>
+        </div>
+
+        <div class="card-grid-4">
+          <article class="plain-card reveal">
+            <div class="icon-badge" aria-hidden="true"><i data-lucide="scan-line"></i></div>
+            <h3 style="margin-top: var(--space-sm);">AI Passenger Counting</h3>
+            <p style="margin-top: var(--space-xs); font-size: 0.94rem;">Automated doorway entry/exit tallying to reduce manual conductor taps during rush hours.</p>
+          </article>
+          <article class="plain-card reveal">
+            <div class="icon-badge" aria-hidden="true"><i data-lucide="eye-off"></i></div>
+            <h3 style="margin-top: var(--space-sm);">Privacy-Safe Vision</h3>
+            <p style="margin-top: var(--space-xs); font-size: 0.94rem;">On-device anonymous headcount inference with zero facial recognition or stored commuter video.</p>
+          </article>
+          <article class="plain-card reveal">
+            <div class="icon-badge" aria-hidden="true"><i data-lucide="qr-code"></i></div>
+            <h3 style="margin-top: var(--space-sm);">NFC &amp; QR Verification</h3>
+            <p style="margin-top: var(--space-xs); font-size: 0.94rem;">Instant digital pass and ticket scanning integrated directly into the pending-ticket counter.</p>
+          </article>
+          <article class="plain-card reveal">
+            <div class="icon-badge" aria-hidden="true"><i data-lucide="calculator"></i></div>
+            <h3 style="margin-top: var(--space-sm);">Automated Fare Engine</h3>
+            <p style="margin-top: var(--space-xs); font-size: 0.94rem;">Dynamic stage-to-stage fare calculation based on live GPS stop distances.</p>
+          </article>
+          <article class="plain-card reveal">
+            <div class="icon-badge" aria-hidden="true"><i data-lucide="trending-up"></i></div>
+            <h3 style="margin-top: var(--space-sm);">Deep Leakage Analytics</h3>
+            <p style="margin-top: var(--space-xs); font-size: 0.94rem;">Route, shift, and stop-pair anomaly detection for fleet revenue protection teams.</p>
+          </article>
+          <article class="plain-card reveal">
+            <div class="icon-badge" aria-hidden="true"><i data-lucide="plug"></i></div>
+            <h3 style="margin-top: var(--space-sm);">ETM Integration</h3>
+            <p style="margin-top: var(--space-xs); font-size: 0.94rem;">Bluetooth and API adapters connecting legacy ticketing machines to SmartBus alerts.</p>
+          </article>
+          <article class="plain-card reveal">
+            <div class="icon-badge" aria-hidden="true"><i data-lucide="building-2"></i></div>
+            <h3 style="margin-top: var(--space-sm);">Department Dashboards</h3>
+            <p style="margin-top: var(--space-xs); font-size: 0.94rem;">Aggregated occupancy and fare-compliance views for state transport authorities.</p>
+          </article>
+          <article class="plain-card reveal">
+            <div class="icon-badge" aria-hidden="true"><i data-lucide="map"></i></div>
+            <h3 style="margin-top: var(--space-sm);">Multi-City Expansion</h3>
+            <p style="margin-top: var(--space-xs); font-size: 0.94rem;">Multi-language conductor UI and regional fare templates across Indian states.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. Contact / Get in Touch -->
+    <section id="contact" class="section">
+      <div class="container">
+        <div class="split-panel">
+          <div>
+            <div class="kicker"><i data-lucide="mail" aria-hidden="true"></i><span>13 / Connect &amp; Pilot Inquiries</span></div>
+            <h2>Evaluate SmartBus for Investment, Academic Review, or Fleet Pilots</h2>
+            <p class="lede">
+              Prepare a structured inquiry brief for a pilot deployment, academic evaluation, or seed-stage startup review.
+            </p>
+            <div class="status-card" style="margin-top: var(--space-lg);">
+              <div class="kpi-lbl">Project Contact Channels (Concept Presentation)</div>
+              <p><strong>Project Team:</strong> SmartBus Mobility Initiative</p>
+              <p><strong>Email:</strong> founders@smartbus-concept.example.com</p>
+              <p><strong>Focus Regions:</strong> Tier-2 &amp; Tier-3 Indian Bus Corridors (Private Fleet Pilots)</p>
+            </div>
+          </div>
+
+          <form class="plain-card" id="contact-form" onsubmit="handleInquirySubmit(event)" novalidate>
+            <h3 style="margin-bottom: var(--space-md);">Prepare an Inquiry Brief</h3>
+            <div style="display: grid; gap: var(--space-md);">
+              <div class="field-group">
+                <label for="contact-role" class="field-label">Your Role</label>
+                <select id="contact-role" class="field-select">
+                  <option value="Investor">Investor / Startup Mentor</option>
+                  <option value="College Evaluator">College / Technical Evaluator</option>
+                  <option value="Private Bus Operator">Private Bus Operator / Fleet Owner</option>
+                  <option value="Transport Partner">State Transport / Technology Partner</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="contact-name" class="field-label">Full Name or Organization</label>
+                <input type="text" id="contact-name" class="field-input" required>
+              </div>
+              <div class="field-group">
+                <label for="contact-fleet" class="field-label">Fleet Size or Interest Area (Optional)</label>
+                <input type="text" id="contact-fleet" class="field-input">
+              </div>
+              <div class="field-group">
+                <label for="contact-notes" class="field-label">Questions or Pilot Requirements</label>
+                <textarea id="contact-notes" class="field-textarea" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">
+                <i data-lucide="send" aria-hidden="true"></i>
+                <span>Generate Inquiry Summary</span>
+              </button>
+              <div id="contact-feedback" aria-live="polite" style="display: none;"></div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong style="color: var(--on-navy); font-family: var(--font-headline); font-size: 1.1rem;">SMARTBUS</strong>
+        <p style="margin-top: var(--space-xs); max-width: 54ch;">
+          Intelligent Bus Ticket Monitoring &amp; Revenue Protection System — Making Public Transportation Smarter, One Ticket at a Time.
+        </p>
+      </div>
+      <div style="max-width: 48ch;">
+        <strong style="color: var(--on-navy);">Transparency Note</strong>
+        <p style="margin-top: var(--space-xs);">
+          All pricing tiers, startup budgets, CAC figures, and revenue projections on this page are hypothetical estimates for planning and demonstration purposes, not confirmed market quotes or guaranteed financial returns. Competitor summaries reflect publicly documented transit solutions (Chalo, Chartr, NEC, C-DAC).
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <api-shim></api-shim>
+
+  <script>
+    // Format helper for Indian Rupees
+    const inrFormatter = new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0
+    });
+
+    function formatINR(val) {
+      return inrFormatter.format(Math.round(val));
+    }
+
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // ==========================================
+    // 1. Interactive 10-Step Workflow Data
+    // ==========================================
+    const WORKFLOW_STEPS = [
+      {
+        num: 1,
+        shortTitle: `Bus reaches a stop`,
+        stopTag: `Stop A: Station Chowk`,
+        title: `1. Bus Reaches Stop A (Station Chowk)`,
+        desc: `GPS geofencing identifies that the bus has arrived at Station Chowk and opens the stop boarding log for the conductor.`,
+        boarded: 0, pending: 0, ticketed: 0, revenue: 0, progress: 65, activeStop: `A`,
+        callout: `<strong>Route Context:</strong> Stop A &rarr; Stop B (₹15) &rarr; Stop C (₹25). Trip starts with 0 passengers onboard.`
+      },
+      {
+        num: 2,
+        shortTitle: `New passengers board`,
+        stopTag: `Stop A: Station Chowk`,
+        title: `2. Twelve New Passengers Board`,
+        desc: `During the morning rush at Station Chowk, 12 passengers step onto the bus and quickly fill available seats and standing space.`,
+        boarded: 12, pending: 0, ticketed: 0, revenue: 0, progress: 65, activeStop: `A`,
+        callout: `<strong>Boarding Event:</strong> 12 riders enter simultaneously before any tickets have been printed.`
+      },
+      {
+        num: 3,
+        shortTitle: `Conductor registers passenger count`,
+        stopTag: `Stop A: Station Chowk`,
+        title: `3. Conductor Logs 12 Boardings in Two Taps`,
+        desc: `Before moving down the crowded aisle, the conductor taps +5, +5, +2 on the SmartBus Android screen to lock in 12 newly boarded riders.`,
+        boarded: 12, pending: 12, ticketed: 0, revenue: 0, progress: 65, activeStop: `A`,
+        callout: `<strong>Accountability Baseline:</strong> Even if riders move around the bus, SmartBus remembers 12 passengers entered at Stop A.`
+      },
+      {
+        num: 4,
+        shortTitle: `SmartBus creates pending-ticket count`,
+        stopTag: `En Route: A → B`,
+        title: `4. SmartBus Creates Pending Count: 12 Tickets Due`,
+        desc: `The conductor screen highlights "12 Pending Tickets" in high contrast so no newly boarded rider is accidentally skipped.`,
+        boarded: 12, pending: 12, ticketed: 0, revenue: 0, progress: 125, activeStop: `A`,
+        callout: `<strong>Live Reconciliation:</strong> Boarded (12) − Issued (0) = 12 Pending Tickets.`
+      },
+      {
+        num: 5,
+        shortTitle: `Conductor issues tickets`,
+        stopTag: `En Route: A → B`,
+        title: `5. Conductor Collects Fares & Issues 12 Tickets`,
+        desc: `The conductor issues 8 tickets to Stop B (8 × ₹15 = ₹120) and 4 tickets to Stop C (4 × ₹25 = ₹100) as the bus travels toward Market Gate.`,
+        boarded: 12, pending: 6, ticketed: 6, revenue: 90, progress: 165, activeStop: `A`,
+        callout: `<strong>In Progress:</strong> As each ticket is issued, SmartBus records its destination stop (Stop B or Stop C).`
+      },
+      {
+        num: 6,
+        shortTitle: `Pending count decreases to zero`,
+        stopTag: `En Route: A → B`,
+        title: `6. Pending Ticket Count Drops to 0`,
+        desc: `Once all 12 tickets are issued (₹220 total), the pending badge clears to 0—confirming zero un-ticketed riders from Stop A.`,
+        boarded: 12, pending: 0, ticketed: 12, revenue: 220, progress: 215, activeStop: `A`,
+        callout: `<strong>Leakage 1 Prevented:</strong> All 12 passengers from Stop A are reconciled against issued tickets.`
+      },
+      {
+        num: 7,
+        shortTitle: `GPS detects upcoming destination`,
+        stopTag: `Approaching Stop B`,
+        title: `7. GPS Detects Approaching Stop B (Market Gate)`,
+        desc: `250 meters before Market Gate, vehicle GPS triggers a geofence check against active tickets ending at Stop B.`,
+        boarded: 12, pending: 0, ticketed: 12, revenue: 220, progress: 250, activeStop: `B`,
+        callout: `<strong>Honest Scope:</strong> GPS locates the bus approaching Stop B—not individual passengers’ phones.`
+      },
+      {
+        num: 8,
+        shortTitle: `SmartBus alerts conductor`,
+        stopTag: `Stop B: Market Gate`,
+        title: `8. SmartBus Alerts: "8 Tickets End at Stop B"`,
+        desc: `The app chimes and displays a clear card: "8 passengers hold tickets expiring at Market Gate. Verify disembarkation."`,
+        boarded: 12, pending: 0, ticketed: 12, revenue: 220, progress: 260, activeStop: `B`,
+        callout: `<strong>Destination Reminder:</strong> Conductor checks the Stop B cohort while 5 new passengers also board at Market Gate.`
+      },
+      {
+        num: 9,
+        shortTitle: `Verify passengers & collect extensions`,
+        stopTag: `En Route: B → C`,
+        title: `9. Conductor Verifies Riders & Collects 2 Fare Extensions`,
+        desc: `At Stop B, 6 ticketed riders alight, while 2 riders choose to continue to Stop C—paying +₹10 each (+₹20 recovered). The 5 new Stop B boarders buy tickets to Stop C (5 × ₹15 = ₹75).`,
+        boarded: 17, pending: 0, ticketed: 19, revenue: 315, progress: 370, activeStop: `B`,
+        callout: `<strong>Leakage 2 Prevented (+₹20 Recovered):</strong> 12 initial tickets + 5 new Stop B tickets + 2 fare extensions = ₹315 total fare.`
+      },
+      {
+        num: 10,
+        shortTitle: `System generates trip reports`,
+        stopTag: `Stop C: University Campus`,
+        title: `10. Trip Ends at Stop C & Generates Audit Report`,
+        desc: `At University Campus, SmartBus syncs a complete trip summary to the Operator Dashboard: 17 boardings, 17 primary tickets, 2 fare extensions, 0 unresolved gap, and ₹315 collected.`,
+        boarded: 17, pending: 0, ticketed: 19, revenue: 315, progress: 455, activeStop: `C`,
+        callout: `<strong>Trip Variance = 0%:</strong> Fleet owner sees Stop-by-Stop boarding, extensions recovered (₹20), and full shift reconciliation.`
+      }
+    ];
+
+    let appState = {
+      workflowIndex: 0,
+      budgetStage: `stage1`,
+      budgetTier: `rec`,
+      buses: 100,
+      scenario: `moderate`
+    };
+
+    function renderWorkflowList() {
+      const container = document.getElementById(`workflow-steps`);
+      if (!container) return;
+      container.innerHTML = WORKFLOW_STEPS.map((s, idx) => `
+        <button type="button" class="step-btn ${idx === appState.workflowIndex ? `is-active` : ``}" onclick="selectWorkflowStep(${idx})" role="option" aria-selected="${idx === appState.workflowIndex}">
+          <span class="step-num">${s.num}</span>
+          <span>${s.shortTitle}</span>
+        </button>
+      `).join(``);
+    }
+
+    function renderWorkflowPanel() {
+      const s = WORKFLOW_STEPS[appState.workflowIndex];
+      if (!s) return;
+
+      const setTxt = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setTxt(`sim-step-badge`, `Step ${s.num} of 10`);
+      setTxt(`sim-stop-tag`, s.stopTag);
+      setTxt(`sim-step-title`, s.title);
+      setTxt(`sim-step-desc`, s.desc);
+      setTxt(`sim-boarded`, String(s.boarded));
+      setTxt(`sim-pending`, String(s.pending));
+      setTxt(`sim-ticketed`, String(s.ticketed));
+      setTxt(`sim-revenue`, formatINR(s.revenue));
+
+      const callout = document.getElementById(`sim-callout`);
+      if (callout) callout.innerHTML = s.callout;
+
+      const line = document.getElementById(`sim-route-progress`);
+      if (line) line.setAttribute(`x2`, String(s.progress));
+
+      const teal = getToken(`--teal-on-navy`);
+      const navyElev = getToken(`--navy-elevated`);
+      const navyDark = getToken(`--navy`);
+      const onNavy = getToken(`--on-navy`);
+      const nodeA = document.getElementById(`node-a`);
+      const nodeB = document.getElementById(`node-b`);
+      const nodeC = document.getElementById(`node-c`);
+      const nodeBTxt = document.getElementById(`node-b-txt`);
+      const nodeCTxt = document.getElementById(`node-c-txt`);
+      const bActive = s.activeStop === `B` || s.activeStop === `C`;
+      const cActive = s.activeStop === `C`;
+      if (nodeA && nodeB && nodeC) {
+        nodeA.setAttribute(`fill`, teal);
+        nodeB.setAttribute(`fill`, bActive ? teal : navyElev);
+        nodeC.setAttribute(`fill`, cActive ? teal : navyElev);
+        if (nodeBTxt) nodeBTxt.setAttribute(`fill`, bActive ? navyDark : onNavy);
+        if (nodeCTxt) nodeCTxt.setAttribute(`fill`, cActive ? navyDark : onNavy);
+      }
+
+      renderWorkflowList();
+    }
+
+    function selectWorkflowStep(idx) {
+      appState.workflowIndex = Math.max(0, Math.min(WORKFLOW_STEPS.length - 1, idx));
+      renderWorkflowPanel();
+      persistState();
+    }
+
+    function stepWorkflow(delta) {
+      let next = appState.workflowIndex + delta;
+      if (next < 0) next = WORKFLOW_STEPS.length - 1;
+      if (next >= WORKFLOW_STEPS.length) next = 0;
+      selectWorkflowStep(next);
+    }
+
+    // ==========================================
+    // 2. Budget Planner Data & Chart
+    // ==========================================
+    const BUDGET_DATA = {
+      stage1: {
+        title: `Stage 1: MVP Development Scope`,
+        desc: `Working prototype: Android conductor application, passenger boarding tracker, ticket management, GPS stop integration, and basic admin dashboard.`,
+        label: `Stage 1 One-Time Build`,
+        items: [
+          { name: `UI/UX Design (Conductor App & Admin)`, type: `One-Time`, min: 18000, rec: 45000, prem: 90000 },
+          { name: `Frontend Development (Android + Web UI)`, type: `One-Time`, min: 45000, rec: 100000, prem: 195000 },
+          { name: `Backend Development (APIs & Trip Logic)`, type: `One-Time`, min: 40000, rec: 95000, prem: 180000 },
+          { name: `Database Architecture & Setup`, type: `One-Time`, min: 12000, rec: 25000, prem: 45000 },
+          { name: `Testing & Field Trials (3-Bus Pilot)`, type: `One-Time`, min: 15000, rec: 30000, prem: 60000 },
+          { name: `Miscellaneous & Contingency`, type: `One-Time`, min: 15000, rec: 25000, prem: 40000 },
+          { name: `Cloud Hosting, Maps & DB Operations`, type: `Recurring / Mo`, min: 3500, rec: 8500, prem: 18000 }
+        ]
+      },
+      stage2: {
+        title: `Stage 2: Advanced Development Scope`,
+        desc: `Production upgrade: Automatic passenger counting (APC) sensor pilot, QR ticket verification, advanced GPS geofencing, revenue analytics, offline-first sync, and improved dashboard.`,
+        label: `Stage 2 One-Time Build`,
+        items: [
+          { name: `Offline Functionality & Local Queue Sync`, type: `One-Time`, min: 45000, rec: 95000, prem: 185000 },
+          { name: `QR Verification & Advanced GPS Geofencing`, type: `One-Time`, min: 50000, rec: 110000, prem: 210000 },
+          { name: `Automatic Passenger Counting (APC) Integration`, type: `One-Time`, min: 65000, rec: 135000, prem: 260000 },
+          { name: `Revenue Analytics & Improved Dashboard`, type: `One-Time`, min: 45000, rec: 95000, prem: 185000 },
+          { name: `Security Audit, Load Testing & Misc`, type: `One-Time`, min: 35000, rec: 75000, prem: 140000 },
+          { name: `Expanded Cloud, Telemetry & APIs`, type: `Recurring / Mo`, min: 9000, rec: 22000, prem: 45000 }
+        ]
+      },
+      stage3: {
+        title: `Stage 3: Commercial Launch Scope`,
+        desc: `Market rollout: Go-to-market marketing, customer acquisition, fleet installation & onboarding, customer support desk, ongoing maintenance, infrastructure, and operations.`,
+        label: `Stage 3 One-Time Launch`,
+        items: [
+          { name: `Marketing & Operator Collateral`, type: `One-Time`, min: 45000, rec: 120000, prem: 260000 },
+          { name: `Installation, Route Mapping & Onboarding Kits`, type: `One-Time`, min: 55000, rec: 130000, prem: 270000 },
+          { name: `Customer Acquisition Pilot Subsidies`, type: `One-Time`, min: 30000, rec: 70000, prem: 140000 },
+          { name: `Launch Compliance & Misc Buffer`, type: `One-Time`, min: 20000, rec: 40000, prem: 80000 },
+          { name: `Customer Support & Field Onboarding Team`, type: `Recurring / Mo`, min: 22000, rec: 50000, prem: 110000 },
+          { name: `Software Maintenance, Cloud Infra & Ops`, type: `Recurring / Mo`, min: 20000, rec: 45000, prem: 100000 }
+        ]
+      }
+    };
+
+    let budgetChartInstance = null;
+
+    function getStageTotals(stageKey, tierKey) {
+      const stage = BUDGET_DATA[stageKey];
+      if (!stage) return { oneTime: 0, monthly: 0 };
+      let oneTime = 0;
+      let monthly = 0;
+      stage.items.forEach((item) => {
+        if (item.type === `One-Time`) oneTime += item[tierKey];
+        else monthly += item[tierKey];
+      });
+      return { oneTime, monthly };
+    }
+
+    function renderBudget() {
+      const stage = BUDGET_DATA[appState.budgetStage];
+      if (!stage) return;
+
+      // Update active button states
+      document.querySelectorAll(`[data-stage]`).forEach((btn) => {
+        btn.classList.toggle(`is-active`, btn.dataset.stage === appState.budgetStage);
+      });
+      document.querySelectorAll(`[data-tier]`).forEach((btn) => {
+        btn.classList.toggle(`is-active`, btn.dataset.tier === appState.budgetTier);
+      });
+
+      const totals = getStageTotals(appState.budgetStage, appState.budgetTier);
+      const allOneTime =
+        getStageTotals(`stage1`, appState.budgetTier).oneTime +
+        getStageTotals(`stage2`, appState.budgetTier).oneTime +
+        getStageTotals(`stage3`, appState.budgetTier).oneTime;
+
+      const tierNames = { min: `Minimum`, rec: `Recommended`, prem: `Premium` };
+
+      const setTxt = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setTxt(`budget-stage-label`, stage.label);
+      setTxt(`budget-onetime-val`, formatINR(totals.oneTime));
+      setTxt(`budget-tier-note`, `${tierNames[appState.budgetTier]} tier estimate`);
+      setTxt(`budget-monthly-val`, `${formatINR(totals.monthly)} / mo`);
+      setTxt(`budget-allstages-val`, formatINR(allOneTime));
+      setTxt(`budget-scope-title`, stage.title);
+      setTxt(`budget-scope-desc`, stage.desc);
+
+      const tbody = document.getElementById(`budget-table-body`);
+      if (tbody) {
+        const rowsHtml = stage.items.map((item) => `
+          <tr>
+            <td>${item.name}</td>
+            <td><span class="chip" data-status="${item.type === `One-Time` ? `info` : `warn`}">${item.type}</span></td>
+            <td class="num-col">${appState.budgetTier === `min` ? `<strong>${formatINR(item.min)}</strong>` : formatINR(item.min)}</td>
+            <td class="num-col">${appState.budgetTier === `rec` ? `<strong>${formatINR(item.rec)}</strong>` : formatINR(item.rec)}</td>
+            <td class="num-col">${appState.budgetTier === `prem` ? `<strong>${formatINR(item.prem)}</strong>` : formatINR(item.prem)}</td>
+          </tr>
+        `).join(``);
+
+        const sMin = getStageTotals(appState.budgetStage, `min`);
+        const sRec = getStageTotals(appState.budgetStage, `rec`);
+        const sPrem = getStageTotals(appState.budgetStage, `prem`);
+
+        tbody.innerHTML = rowsHtml + `
+          <tr class="highlight-row">
+            <td>Total One-Time Stage Capital</td>
+            <td>One-Time</td>
+            <td class="num-col">${formatINR(sMin.oneTime)}</td>
+            <td class="num-col">${formatINR(sRec.oneTime)}</td>
+            <td class="num-col">${formatINR(sPrem.oneTime)}</td>
+          </tr>
+          <tr class="highlight-row">
+            <td>Total Stage Monthly Recurring</td>
+            <td>Monthly</td>
+            <td class="num-col">${formatINR(sMin.monthly)}/mo</td>
+            <td class="num-col">${formatINR(sRec.monthly)}/mo</td>
+            <td class="num-col">${formatINR(sPrem.monthly)}/mo</td>
+          </tr>
+        `;
+      }
+
+      renderBudgetChart();
+    }
+
+    function renderBudgetChart() {
+      const canvas = document.getElementById(`budgetChart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const s1 = [`min`, `rec`, `prem`].map((t) => getStageTotals(`stage1`, t).oneTime);
+      const s2 = [`min`, `rec`, `prem`].map((t) => getStageTotals(`stage2`, t).oneTime);
+      const s3 = [`min`, `rec`, `prem`].map((t) => getStageTotals(`stage3`, t).oneTime);
+
+      const c1 = getToken(`--data-1`);
+      const c2 = getToken(`--data-2`);
+      const c3 = getToken(`--data-3`);
+
+      const data = {
+        labels: [`Minimum`, `Recommended`, `Premium`],
+        datasets: [
+          { label: `Stage 1: MVP`, data: s1, backgroundColor: c1, borderRadius: 4 },
+          { label: `Stage 2: Advanced`, data: s2, backgroundColor: c2, borderRadius: 4 },
+          { label: `Stage 3: Launch`, data: s3, backgroundColor: c3, borderRadius: 4 }
+        ]
+      };
+
+      if (budgetChartInstance) {
+        budgetChartInstance.data = data;
+        budgetChartInstance.update();
+        return;
+      }
+
+      budgetChartInstance = new Chart(canvas, {
+        type: `bar`,
+        data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: {
+              stacked: true,
+              ticks: {
+                callback: (val) => `₹${(val / 100000).toFixed(1)}L`
+              }
+            }
+          },
+          plugins: {
+            legend: { position: `bottom` },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${formatINR(ctx.raw)}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function setBudgetStage(stage) {
+      appState.budgetStage = stage;
+      renderBudget();
+      persistState();
+    }
+
+    function setBudgetTier(tier) {
+      appState.budgetTier = tier;
+      renderBudget();
+      persistState();
+    }
+
+    // ==========================================
+    // 3. Revenue & Profit Calculator + Chart
+    // ==========================================
+    const PRICE_PER_BUS = 499;
+    const SCENARIOS = {
+      conservative: {
+        label: `Conservative`,
+        fixedMonthly: 75000,
+        variablePerBus: 120,
+        cacPerBus: 2200,
+        note: `Conservative Scenario: Proposed ₹499/bus/mo • Fixed Monthly Overhead ₹75,000 • Variable Support & Cloud ₹120/bus/mo • Est. CAC ₹2,200/bus.`
+      },
+      moderate: {
+        label: `Moderate`,
+        fixedMonthly: 55000,
+        variablePerBus: 85,
+        cacPerBus: 1500,
+        note: `Moderate Scenario: Proposed ₹499/bus/mo • Fixed Monthly Overhead ₹55,000 • Variable Support & Cloud ₹85/bus/mo • Est. CAC ₹1,500/bus.`
+      },
+      optimistic: {
+        label: `Optimistic`,
+        fixedMonthly: 42000,
+        variablePerBus: 60,
+        cacPerBus: 1000,
+        note: `Optimistic Scenario: Proposed ₹499/bus/mo • Fixed Monthly Overhead ₹42,000 • Variable Support & Cloud ₹60/bus/mo • Est. CAC ₹1,000/bus.`
+      }
+    };
+
+    let revenueChartInstance = null;
+
+    function computeMetrics(buses, scenKey) {
+      const sc = SCENARIOS[scenKey];
+      const mrr = buses * PRICE_PER_BUS;
+      const arr = mrr * 12;
+      const opex = sc.fixedMonthly + buses * sc.variablePerBus;
+      const surplus = mrr - opex;
+      const totalCac = buses * sc.cacPerBus;
+      const contributionPerBus = PRICE_PER_BUS - sc.variablePerBus;
+      const breakevenBuses = Math.ceil(sc.fixedMonthly / contributionPerBus);
+      const paybackMonths = sc.cacPerBus / contributionPerBus;
+      return { mrr, arr, opex, surplus, totalCac, breakevenBuses, paybackMonths };
+    }
+
+    function renderCalculator() {
+      const buses = Math.max(10, Math.min(1000, Number(appState.buses) || 100));
+      appState.buses = buses;
+
+      const slider = document.getElementById(`slider-buses`);
+      const numInput = document.getElementById(`input-buses`);
+      if (slider && Number(slider.value) !== buses) slider.value = String(buses);
+      if (numInput && Number(numInput.value) !== buses) numInput.value = String(buses);
+
+      document.querySelectorAll(`[data-preset]`).forEach((btn) => {
+        btn.classList.toggle(`is-active`, Number(btn.dataset.preset) === buses);
+      });
+      document.querySelectorAll(`[data-scenario]`).forEach((btn) => {
+        btn.classList.toggle(`is-active`, btn.dataset.scenario === appState.scenario);
+      });
+
+      const sc = SCENARIOS[appState.scenario];
+      const m = computeMetrics(buses, appState.scenario);
+
+      const setTxt = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+
+      setTxt(`scenario-assumptions`, sc.note);
+      setTxt(`calc-mrr`, formatINR(m.mrr));
+      setTxt(`calc-mrr-sub`, `${buses.toLocaleString('en-IN')} buses × ₹499`);
+      setTxt(`calc-arr`, formatINR(m.arr));
+      setTxt(`calc-opex`, formatINR(m.opex));
+      setTxt(`calc-surplus`, m.surplus < 0 ? `-${formatINR(Math.abs(m.surplus))}` : formatINR(m.surplus));
+      setTxt(`calc-surplus-note`, m.surplus >= 0 ? `Positive operating margin` : `Below operating break-even`);
+      setTxt(`calc-cac`, formatINR(m.totalCac));
+      setTxt(`calc-cac-payback`, `~${m.paybackMonths.toFixed(1)} mo gross margin payback`);
+      setTxt(`calc-breakeven`, `${m.breakevenBuses} buses`);
+
+      const surplusCard = document.getElementById(`surplus-card`);
+      if (surplusCard) {
+        surplusCard.setAttribute(`data-status`, m.surplus >= 0 ? `ok` : `alert`);
+      }
+
+      // Milestone table
+      const milestones = [10, 50, 100, 500, 1000];
+      const tbody = document.getElementById(`calc-milestone-body`);
+      if (tbody) {
+        tbody.innerHTML = milestones.map((count) => {
+          const row = computeMetrics(count, appState.scenario);
+          const surplusText = row.surplus < 0 ? `-${formatINR(Math.abs(row.surplus))}` : formatINR(row.surplus);
+          return `
+            <tr class="${count === buses ? `highlight-row` : ``}">
+              <td><strong>${count.toLocaleString('en-IN')} buses</strong></td>
+              <td class="num-col">${formatINR(row.mrr)}</td>
+              <td class="num-col">${formatINR(row.arr)}</td>
+              <td class="num-col">${formatINR(row.opex)}</td>
+              <td class="num-col">${surplusText}</td>
+            </tr>
+          `;
+        }).join(``);
+      }
+
+      renderRevenueChart();
+    }
+
+    function renderRevenueChart() {
+      const canvas = document.getElementById(`revenueChart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const points = [0, 50, 100, 200, 300, 500, 750, 1000];
+      const revSeries = points.map((b) => b * PRICE_PER_BUS);
+      const sc = SCENARIOS[appState.scenario];
+      const opexSeries = points.map((b) => sc.fixedMonthly + b * sc.variablePerBus);
+
+      const cRev = getToken(`--data-1`);
+      const cOpex = getToken(`--data-2`);
+
+      const data = {
+        labels: points.map((b) => `${b}`),
+        datasets: [
+          {
+            label: `Monthly Subscription Revenue`,
+            data: revSeries,
+            borderColor: cRev,
+            backgroundColor: cRev,
+            borderWidth: 3,
+            tension: 0.1
+          },
+          {
+            label: `Est. Monthly Operating Expenses`,
+            data: opexSeries,
+            borderColor: cOpex,
+            backgroundColor: cOpex,
+            borderWidth: 2,
+            borderDash: [6, 4],
+            tension: 0.1
+          }
+        ]
+      };
+
+      if (revenueChartInstance) {
+        revenueChartInstance.data = data;
+        revenueChartInstance.update();
+        return;
+      }
+
+      revenueChartInstance = new Chart(canvas, {
+        type: `line`,
+        data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              title: { display: true, text: `Subscribed Buses` },
+              grid: { display: false }
+            },
+            y: {
+              ticks: {
+                callback: (val) => `₹${(val / 1000).toFixed(0)}k`
+              }
+            }
+          },
+          plugins: {
+            legend: { position: `bottom` },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${formatINR(ctx.raw)}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function syncBusesFromSlider(val) {
+      const parsed = Math.max(10, Math.min(1000, parseInt(val, 10) || 10));
+      appState.buses = parsed;
+      const numInput = document.getElementById(`input-buses`);
+      if (numInput) numInput.value = String(parsed);
+      renderCalculator();
+      persistState();
+    }
+
+    function syncBusesFromNumber(val) {
+      const parsed = Math.max(10, Math.min(1000, parseInt(val, 10) || 10));
+      appState.buses = parsed;
+      const slider = document.getElementById(`slider-buses`);
+      if (slider) slider.value = String(parsed);
+      renderCalculator();
+      persistState();
+    }
+
+    function setBusPreset(count) {
+      appState.buses = count;
+      renderCalculator();
+      persistState();
+    }
+
+    function setScenario(scen) {
+      appState.scenario = scen;
+      renderCalculator();
+      persistState();
+    }
+
+    // ==========================================
+    // 4. Contact Inquiry Handler (Inline Feedback)
+    // ==========================================
+    function handleInquirySubmit(event) {
+      event.preventDefault();
+      const roleEl = document.getElementById(`contact-role`);
+      const nameEl = document.getElementById(`contact-name`);
+      const fleetEl = document.getElementById(`contact-fleet`);
+      const notesEl = document.getElementById(`contact-notes`);
+      const fbEl = document.getElementById(`contact-feedback`);
+      if (!roleEl || !nameEl || !notesEl || !fbEl) return;
+
+      const name = nameEl.value.trim();
+      const notes = notesEl.value.trim();
+      const fleet = fleetEl ? fleetEl.value.trim() : ``;
+
+      if (name.length < 2 || notes.length < 8) {
+        fbEl.style.display = `block`;
+        fbEl.className = `callout`;
+        fbEl.setAttribute(`data-status`, `warn`);
+        fbEl.innerHTML = `<div class="callout-title">Missing Details</div><p>Please enter your name or organization and at least a short question or pilot note so we can format your brief.</p>`;
+        return;
+      }
+
+      fbEl.style.display = `block`;
+      fbEl.className = `callout`;
+      fbEl.removeAttribute(`data-status`);
+      fbEl.innerHTML = `
+        <div class="callout-title">Inquiry Brief Prepared (Preview Mode)</div>
+        <p><strong>Stakeholder:</strong> ${roleEl.value} — ${escapeHtml(name)}${fleet ? ` (${escapeHtml(fleet)})` : ``}</p>
+        <p style="margin-top: var(--space-xs);"><strong>Notes:</strong> ${escapeHtml(notes)}</p>
+        <p style="margin-top: var(--space-xs); font-size: 0.88rem;">Copy this summary or email <strong>founders@smartbus-concept.example.com</strong> to schedule a SmartBus demo or evaluation review.</p>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    // ==========================================
+    // 5. Persistence & Scroll Reveal Init
+    // ==========================================
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Ignore persistence errors in standalone preview
+        }
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.workflowIndex === `number`) appState.workflowIndex = saved.workflowIndex;
+            if (saved.budgetStage && BUDGET_DATA[saved.budgetStage]) appState.budgetStage = saved.budgetStage;
+            if (saved.budgetTier && [`min`, `rec`, `prem`].includes(saved.budgetTier)) appState.budgetTier = saved.budgetTier;
+            if (typeof saved.buses === `number`) appState.buses = saved.buses;
+            if (saved.scenario && SCENARIOS[saved.scenario]) appState.scenario = saved.scenario;
+          }
+        } catch (err) {
+          // Fall back to default initial state
+        }
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      renderWorkflowPanel();
+      renderBudget();
+      renderCalculator();
+
+      // One-time reveal observer
+      const reveals = document.querySelectorAll(`.reveal`);
+      if (`IntersectionObserver` in window) {
+        const io = new IntersectionObserver((entries, obs) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add(`is-visible`);
+            obs.unobserve(entry.target);
+          });
+        }, { threshold: 0.1 });
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add(`is-visible`));
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
